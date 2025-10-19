@@ -1,0 +1,152 @@
+name: Agent Security Check
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  security-check:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+        
+    - name: Install Agent Security Suite CLI
+      run: npm install -g @agent-security-suite/cli
+      
+    - name: Check for agent transcripts
+      id: check-transcripts
+      run: |
+        if find . -name "*.transcript.json" -o -name "*.agent.json" | grep -q .; then
+          echo "transcripts-found=true" >> $GITHUB_OUTPUT
+        else
+          echo "transcripts-found=false" >> $GITHUB_OUTPUT
+        fi
+        
+    - name: Check for MCP manifests
+      id: check-mcp
+      run: |
+        if find . -name "mcp.json" -o -name "*.mcp.json" | grep -q .; then
+          echo "mcp-found=true" >> $GITHUB_OUTPUT
+        else
+          echo "mcp-found=false" >> $GITHUB_OUTPUT
+        fi
+        
+    - name: Run security analysis on transcripts
+      if: steps.check-transcripts.outputs.transcripts-found == 'true'
+      run: |
+        for file in $(find . -name "*.transcript.json" -o -name "*.agent.json"); do
+          echo "Analyzing $file..."
+          agentsec run --transcript "$file" --format json --output "${file}.security.json"
+          
+          # Check if analysis found critical issues
+          if jq -e '.blocked == true' "${file}.security.json" > /dev/null; then
+            echo "❌ Security issues found in $file"
+            jq '.findings[] | select(.severity == "CRITICAL" or .severity == "HIGH")' "${file}.security.json"
+            exit 1
+          else
+            echo "✅ No critical security issues found in $file"
+          fi
+        done
+        
+    - name: Run security analysis on MCP manifests
+      if: steps.check-mcp.outputs.mcp-found == 'true'
+      run: |
+        for file in $(find . -name "mcp.json" -o -name "*.mcp.json"); do
+          echo "Analyzing $file..."
+          agentsec run --mcp "$file" --format json --output "${file}.security.json"
+          
+          # Check if analysis found critical issues
+          if jq -e '.blocked == true' "${file}.security.json" > /dev/null; then
+            echo "❌ Security issues found in $file"
+            jq '.findings[] | select(.severity == "CRITICAL" or .severity == "HIGH")' "${file}.security.json"
+            exit 1
+          else
+            echo "✅ No critical security issues found in $file"
+          fi
+        done
+        
+    - name: Upload security reports
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: security-reports
+        path: "**/*.security.json"
+        
+    - name: Comment on PR with security results
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const path = require('path');
+          
+          let comment = '## 🔒 Agent Security Analysis Results\n\n';
+          
+          // Check for security reports
+          const reports = [];
+          function findReports(dir) {
+            const files = fs.readdirSync(dir);
+            for (const file of files) {
+              const fullPath = path.join(dir, file);
+              const stat = fs.statSync(fullPath);
+              if (stat.isDirectory()) {
+                findReports(fullPath);
+              } else if (file.endsWith('.security.json')) {
+                reports.push(fullPath);
+              }
+            }
+          }
+          
+          findReports('.');
+          
+          if (reports.length === 0) {
+            comment += 'No agent transcripts or MCP manifests found to analyze.\n';
+          } else {
+            for (const report of reports) {
+              try {
+                const data = JSON.parse(fs.readFileSync(report, 'utf8'));
+                const fileName = path.basename(report, '.security.json');
+                
+                comment += `### ${fileName}\n`;
+                comment += `**Status:** ${data.blocked ? '🚫 BLOCKED' : '✅ ALLOWED'}\n`;
+                comment += `**Score:** ${data.score.toFixed(2)}\n`;
+                
+                if (data.findings && data.findings.length > 0) {
+                  comment += `**Findings:**\n`;
+                  for (const finding of data.findings) {
+                    const emoji = {
+                      'LOW': '🟡',
+                      'MEDIUM': '🟠',
+                      'HIGH': '🔴',
+                      'CRITICAL': '🚨'
+                    }[finding.severity] || '⚪';
+                    
+                    comment += `- ${emoji} **${finding.severity}** ${finding.kind}: ${finding.details}\n`;
+                  }
+                } else {
+                  comment += '✅ No security issues detected\n';
+                }
+                comment += '\n';
+              } catch (error) {
+                comment += `❌ Error reading report: ${error.message}\n\n`;
+              }
+            }
+          }
+          
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: comment
+          });

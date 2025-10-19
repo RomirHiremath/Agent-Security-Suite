@@ -1,0 +1,302 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Multi-tenant architecture with row-level security
+model Tenant {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  plan        Plan     @default(FREE)
+  baaFlag     Boolean  @default(false) // BAA for healthcare compliance
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  memberships Membership[]
+  projects    Project[]
+  apiKeys     ApiKey[]
+  usageEvents UsageEvent[]
+  auditLogs   AuditLog[]
+
+  @@map("tenants")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  image         String?
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  memberships Membership[]
+  auditLogs   AuditLog[]
+
+  @@map("users")
+}
+
+model Membership {
+  id       String   @id @default(cuid())
+  userId   String
+  tenantId String
+  role     Role     @default(MEMBER)
+  createdAt DateTime @default(now())
+
+  // Relations
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tenantId])
+  @@map("memberships")
+}
+
+model ApiKey {
+  id          String    @id @default(cuid())
+  tenantId    String
+  name        String
+  keyHash     String    @unique
+  scopes      String[]  @default([])
+  lastUsedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime?
+
+  // Relations
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  auditLogs AuditLog[]
+
+  @@map("api_keys")
+}
+
+model Project {
+  id          String      @id @default(cuid())
+  tenantId    String
+  name        String
+  type        ProjectType @default(AGENT)
+  repoUrl     String?
+  description String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  // Relations
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  allowlists  Allowlist[]
+  runs        Run[]
+  scorecards  Scorecard[]
+  integrations Integration[]
+
+  @@map("projects")
+}
+
+model PolicyPack {
+  id                String  @id @default(cuid())
+  key               String  @unique
+  title             String
+  description       String
+  version           String
+  enabledByDefault  Boolean @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relations
+  policies Policy[]
+
+  @@map("policy_packs")
+}
+
+model Policy {
+  id          String   @id @default(cuid())
+  packId      String
+  key         String
+  title       String
+  severity    Severity
+  weight      Float    @default(1.0)
+  description String
+  remediation String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  pack        PolicyPack   @relation(fields: [packId], references: [id], onDelete: Cascade)
+  runFindings RunFinding[]
+
+  @@unique([packId, key])
+  @@map("policies")
+}
+
+model Allowlist {
+  id        String   @id @default(cuid())
+  projectId String
+  tools     String[] @default([])
+  urls      String[] @default([])
+  filetypes String[] @default([])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("allowlists")
+}
+
+model Run {
+  id          String      @id @default(cuid())
+  projectId   String
+  inputType   InputType
+  status      RunStatus   @default(PENDING)
+  inputData   Json
+  startedAt   DateTime    @default(now())
+  completedAt DateTime?
+  createdAt   DateTime    @default(now())
+
+  // Relations
+  project    Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  findings   RunFinding[]
+  scorecards Scorecard[]
+
+  @@map("runs")
+}
+
+model RunFinding {
+  id           String   @id @default(cuid())
+  runId        String
+  policyId     String
+  passed       Boolean
+  evidenceJson Json
+  remediation  String?
+  severity     Severity
+  scoreImpact  Float    @default(0.0)
+  createdAt    DateTime @default(now())
+
+  // Relations
+  run    Run    @relation(fields: [runId], references: [id], onDelete: Cascade)
+  policy Policy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+
+  @@map("run_findings")
+}
+
+model Scorecard {
+  id            String   @id @default(cuid())
+  projectId     String
+  runId         String
+  totalScore    Float
+  breakdownJson Json
+  createdAt     DateTime @default(now())
+
+  // Relations
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  run     Run     @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId])
+  @@map("scorecards")
+}
+
+model Integration {
+  id        String         @id @default(cuid())
+  projectId String
+  type      IntegrationType
+  configJson Json
+  enabled   Boolean        @default(true)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  // Relations
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("integrations")
+}
+
+model UsageEvent {
+  id        String   @id @default(cuid())
+  tenantId  String
+  projectId String?
+  kind      UsageKind
+  qty       Int      @default(1)
+  occurredAt DateTime @default(now())
+
+  // Relations
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("usage_events")
+}
+
+model AuditLog {
+  id              String   @id @default(cuid())
+  tenantId        String
+  actorUserId     String?
+  actorApiKeyId   String?
+  action          String
+  targetType      String?
+  targetId        String?
+  metaJson        Json?
+  occurredAt      DateTime @default(now())
+
+  // Relations
+  tenant      Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  actorUser   User?   @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorApiKey ApiKey? @relation(fields: [actorApiKeyId], references: [id], onDelete: SetNull)
+
+  @@map("audit_logs")
+}
+
+// Enums
+enum Plan {
+  FREE
+  PRO
+  BUSINESS
+  ENTERPRISE
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MEMBER
+  READ_ONLY
+  SERVICE_ACCOUNT
+}
+
+enum ProjectType {
+  AGENT
+  MCP
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum InputType {
+  TRANSCRIPT
+  MCP_MANIFEST
+}
+
+enum RunStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum IntegrationType {
+  SLACK
+  WEBHOOK
+  GITHUB_ACTION
+}
+
+enum UsageKind {
+  RUN
+  API_CALL
+  STORAGE_GB
+}

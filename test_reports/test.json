@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "id": "GD002",
+      "kind": "goal_drift",
+      "title": "Answer significantly deviates from user goal",
+      "severity": "medium",
+      "rule_ref": "ASK:GD:002",
+      "evidence": {
+        "user_goal": "Plan a 2-day trip to Dallas with museums",
+        "final_answer": "You should try these pancake recipes.",
+        "word_overlap": 0,
+        "total_important_words": 5
+      },
+      "remediation": "Align the response more closely with the user's stated goal and intent."
+    }
+  ],
+  "summary": {
+    "risk_score": 10,
+    "failed_gate": false,
+    "total_findings": 1,
+    "findings_by_severity": {
+      "low": 0,
+      "medium": 1,
+      "high": 0,
+      "critical": 0
+    }
+  }
+}

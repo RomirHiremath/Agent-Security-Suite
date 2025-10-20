@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - AgenticSentryKit{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-primary text-white p-5 rounded mb-4">
+            <h1 class="display-4">
+                <i class="fas fa-shield-alt me-3"></i>
+                AgenticSentryKit
+            </h1>
+            <p class="lead">Enterprise-friendly agent testing toolkit with deterministic security checks</p>
+            <hr class="my-4" style="border-color: rgba(255,255,255,0.3);">
+            <p>Secure your AI agents with comprehensive security analysis, risk scoring, and compliance reporting.</p>
+            <a class="btn btn-light btn-lg" href="{{ url_for('analyze') }}" role="button">
+                <i class="fas fa-play me-2"></i>Start Analysis
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-search fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Security Analysis</h5>
+                <p class="card-text">Analyze agent runs for security issues and policy violations.</p>
+                <a href="{{ url_for('analyze') }}" class="btn btn-primary">Analyze Now</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-upload fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Upload Files</h5>
+                <p class="card-text">Upload JSON files with agent run data for analysis.</p>
+                <a href="{{ url_for('upload') }}" class="btn btn-success">Upload File</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-chart-line fa-3x text-warning mb-3"></i>
+                <h5 class="card-title">Benchmark</h5>
+                <p class="card-text">Run benchmark scenarios to test security detection.</p>
+                <a href="{{ url_for('benchmark') }}" class="btn btn-warning">Run Benchmarks</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-lightbulb fa-3x text-info mb-3"></i>
+                <h5 class="card-title">Examples</h5>
+                <p class="card-text">Explore sample scenarios and learn how to use the system.</p>
+                <a href="{{ url_for('examples') }}" class="btn btn-info">View Examples</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-shield-alt me-2"></i>Security Checks</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i>Goal Drift Detection</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Hallucination Detection</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Context Poisoning</li>
+                        </ul>
+                    </div>
+                    <div class="col-6">
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i>Tool Firewall</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Data Leak Detection</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Risk Scoring</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-download me-2"></i>Report Formats</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-file-code text-primary me-2"></i>HTML Reports</li>
+                            <li><i class="fas fa-file-code text-success me-2"></i>JSON Data</li>
+                            <li><i class="fas fa-file-code text-warning me-2"></i>SARIF Format</li>
+                        </ul>
+                    </div>
+                    <div class="col-6">
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-file-code text-info me-2"></i>JUnit XML</li>
+                            <li><i class="fas fa-chart-bar text-danger me-2"></i>Risk Metrics</li>
+                            <li><i class="fas fa-clipboard-list text-secondary me-2"></i>Compliance</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-rocket me-2"></i>Quick Start Guide</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-1 text-primary me-2"></i>Choose Analysis Method</h6>
+                        <p class="text-muted">Use the interactive form or upload a JSON file with your agent run data.</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-2 text-primary me-2"></i>Review Security Results</h6>
+                        <p class="text-muted">View detailed findings, risk scores, and remediation recommendations.</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-3 text-primary me-2"></i>Download Reports</h6>
+                        <p class="text-muted">Export results in multiple formats for integration with your tools.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <h6><i class="fas fa-info-circle me-2"></i>About AgenticSentryKit</h6>
+            <p class="mb-0">
+                AgenticSentryKit provides deterministic security checks for AI agents, including goal drift detection, 
+                hallucination identification, context poisoning prevention, tool firewall enforcement, and data leak detection. 
+                It supports multiple frameworks including OpenAI Agents, LangChain, AutoGen, CrewAI, and AWS Strands.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

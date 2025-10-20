@@ -1,23 +1,47 @@
-# SentryKit Overview
+# AgenticSentryKit
 
-SentryKit provides a policy-driven guard engine that inspects every step of an agent run. It ingests the user goal, system constraints, retrieved documents, tool calls, and final answer, then surfaces drift, hallucinations, or unsafe behavior before the result is returned to an end user.
+Enterprise-friendly agent testing toolkit with deterministic security checks.
 
-Unlike opaque classifiers, the runtime relies on deterministic heuristics and extractor utilities. Every finding includes the evidence and reasoning that triggered it, which keeps post-incident reviews grounded and auditable.
-
-## Key capabilities
-
-- Deterministic drift, hallucination, poisoning, jailbreak, tool firewall, and data leak checks
-- Structured verdicts with JSON metadata and ready-to-share HTML reports
-- Policy objects that capture organization-specific allow-lists and thresholds
-- Adapters for popular agent frameworks so one set of rules covers multiple stacks
-
-Head to the [examples](examples.md) section for offline demos or explore the [core API](core_api.md) reference for integration details.
-
-## Interactive demo
-
-Install the optional `demo` extra and launch the FastAPI UI to walk through three contrasting agent scenarios. Each button spins up a `GuardEngine` evaluation, highlights the triggered findings, and links to the rendered HTML audit report.
+## Quick Start
 
 ```bash
-pip install -e ".[demo]"
-uvicorn demo_app.main:app --reload
+pip install agentic-sentrykit
+ask init
+ask run -c policy.yaml -i examples/run_sample.json -o out/ --format html
+```
+
+## Features
+
+- **Deterministic Checks**: Goal drift, hallucination, context poisoning, tool firewall, data leak
+- **Framework Adapters**: OpenAI Agents, LangChain, AutoGen, CrewAI, AWS Strands
+- **Enterprise Reports**: HTML, JSON, SARIF, JUnit with risk scoring
+- **Benchmark Harness**: Scenario-based testing with golden verdicts
+- **Observability**: OpenTelemetry spans, Prometheus metrics
+- **CI/CD Ready**: GitHub Actions, PyPI packaging, SBOM generation
+
+## Try in 60 Seconds
+
+1. **Install**: `pip install agentic-sentrykit`
+2. **Initialize**: `ask init` 
+3. **Run Demo**: `ask run -c policy.yaml -i examples/run_sample.json -o out/ --format html`
+4. **View Report**: Open `out/report.html`
+
+## Framework Integration
+
+```python
+# OpenAI Agents
+@sentrykit_guardrail(policy_path="policy.yaml")
+def my_handler(prompt): ...
+
+# LangChain  
+config = {"callbacks": [SentryKitCallback(policy_path="policy.yaml")]}
+
+# AutoGen
+register_autogen_guard(policy_path="policy.yaml")
+
+# CrewAI
+result = run_with_guard(my_crew_task, policy_path="policy.yaml")
+
+# AWS Strands
+hook = StrandsGuardHook(policy_path="policy.yaml")
 ```

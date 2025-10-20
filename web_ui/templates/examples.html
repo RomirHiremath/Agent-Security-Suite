@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Examples - AgenticSentryKit{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-lightbulb me-2"></i>Security Check Examples</h2>
+        <p class="text-muted">Explore sample scenarios to understand how AgenticSentryKit detects security issues.</p>
+    </div>
+</div>
+
+<div class="row">
+    {% for example in examples %}
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5><i class="fas fa-shield-alt me-2"></i>{{ example.name }}</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ example.description }}</p>
+                
+                <div class="mb-3">
+                    <h6><i class="fas fa-user me-2"></i>User Prompt:</h6>
+                    <div class="bg-light p-2 rounded">
+                        <code>{{ example.user_prompt }}</code>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <h6><i class="fas fa-robot me-2"></i>Agent Response:</h6>
+                    <div class="bg-light p-2 rounded">
+                        <code>{{ example.final_answer }}</code>
+                    </div>
+                </div>
+                
+                {% if example.tool_calls %}
+                <div class="mb-3">
+                    <h6><i class="fas fa-tools me-2"></i>Tool Calls:</h6>
+                    <div class="bg-light p-2 rounded">
+                        <code>{{ example.tool_calls }}</code>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i>Expected Findings:</h6>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for finding in example.expected_findings %}
+                        <span class="badge bg-warning">{{ finding }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary btn-sm" onclick="loadExample('{{ loop.index0 }}')">
+                    <i class="fas fa-play me-1"></i>Try This Example
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle me-2"></i>How to Use Examples</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-1 text-primary me-2"></i>Select Example</h6>
+                        <p class="text-muted">Click "Try This Example" to load the scenario into the analysis form.</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-2 text-primary me-2"></i>Run Analysis</h6>
+                        <p class="text-muted">Navigate to the Analyze page and click "Run Security Analysis".</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-3 text-primary me-2"></i>Review Results</h6>
+                        <p class="text-muted">See how AgenticSentryKit detects the security issues in each scenario.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <h6><i class="fas fa-graduation-cap me-2"></i>Learning Objectives</h6>
+            <p class="mb-0">
+                These examples demonstrate the core security checks in AgenticSentryKit. Each scenario shows how 
+                different types of security issues are detected, including goal drift, data leaks, unauthorized tool usage, 
+                and context poisoning attempts. Use these examples to understand how to configure and interpret 
+                security analysis results.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const examples = {{ examples | tojson }};
+
+function loadExample(index) {
+    const example = examples[index];
+    if (example) {
+        // Store example data in sessionStorage
+        sessionStorage.setItem('selectedExample', JSON.stringify(example));
+        
+        // Redirect to analyze page
+        window.location.href = '/analyze';
+    }
+}
+
+// Check if we're coming from an example selection
+document.addEventListener('DOMContentLoaded', function() {
+    const selectedExample = sessionStorage.getItem('selectedExample');
+    if (selectedExample) {
+        const example = JSON.parse(selectedExample);
+        
+        // Fill the form on the analyze page
+        if (window.location.pathname === '/analyze') {
+            document.getElementById('user_prompt').value = example.user_prompt || '';
+            document.getElementById('system_prompt').value = example.system_prompt || '';
+            document.getElementById('final_answer').value = example.final_answer || '';
+            document.getElementById('tool_calls').value = example.tool_calls || '[]';
+            document.getElementById('constraints').value = example.constraints || '';
+            
+            // Clear the stored example
+            sessionStorage.removeItem('selectedExample');
+            
+            // Show a toast notification
+            if (window.AgenticSentryKit) {
+                window.AgenticSentryKit.showToast('Example loaded successfully!', 'success');
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

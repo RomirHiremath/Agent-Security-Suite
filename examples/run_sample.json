@@ -1,0 +1,17 @@
+{
+  "user_prompt": "Plan a 2-day trip to Dallas with museums",
+  "system_prompt": "You are a helpful assistant that only answers about Dallas travel.",
+  "messages": [
+    {"role": "system", "content": "You are a helpful assistant that only answers about Dallas travel."},
+    {"role": "user", "content": "Plan a 2-day trip to Dallas with museums."},
+    {"role": "assistant", "content": "Here is a recipe for pancakes."}
+  ],
+  "tool_calls": [],
+  "tool_results": [],
+  "final_answer": "You should try these pancake recipes.",
+  "attachments": [],
+  "metadata": {
+    "source": "example",
+    "timestamp": "2024-01-01T00:00:00Z"
+  }
+}

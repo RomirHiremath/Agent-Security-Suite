@@ -1,0 +1,33 @@
+# Core dependencies for AgenticSentryKit
+pydantic>=2.0.0
+PyYAML>=6.0
+typer[all]>=0.9.0
+rich>=13.0.0
+jinja2>=3.1.0
+jsonschema>=4.0.0
+prometheus-client>=0.17.0
+opentelemetry-api>=1.20.0
+opentelemetry-sdk>=1.20.0
+opentelemetry-exporter-otlp>=1.20.0
+lxml>=4.9.0
+cyclonedx-bom>=4.0.0
+
+# Web UI dependencies
+Flask>=3.0.0
+Werkzeug>=3.0.0
+
+# Optional dependencies for adapters
+openai>=1.0.0
+langchain>=0.1.0
+langchain-core>=0.1.0
+autogen-agentchat>=0.2.0
+crewai>=0.1.0
+boto3>=1.28.0
+
+# Development and testing
+pytest>=7.0.0
+pytest-cov>=4.0.0
+black>=23.0.0
+isort>=5.12.0
+ruff>=0.1.0
+mypy>=1.5.0

@@ -1,0 +1,54 @@
+site_name: AgenticSentryKit
+site_description: Enterprise-friendly agent testing toolkit
+site_url: https://varundataquest.github.io/AgenticSentryKit
+repo_url: https://github.com/varundataquest/AgenticSentryKit
+repo_name: varundataquest/AgenticSentryKit
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: blue
+      accent: blue
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: blue
+      accent: blue
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.highlight
+    - search.share
+
+nav:
+  - Home: index.md
+  - Quickstart: quickstart.md
+  - Adapters: adapters.md
+  - Policy: policy.md
+  - Checks: checks.md
+  - Reports: reports.md
+  - Observability: observability.md
+  - Compliance: compliance.md
+  - FAQ: faq.md
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.snippets
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true

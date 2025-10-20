@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Benchmark Testing - AgenticSentryKit{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-chart-line me-2"></i>Benchmark Testing</h2>
+        <p class="text-muted">Run comprehensive benchmark scenarios to test AgenticSentryKit's security detection capabilities.</p>
+    </div>
+</div>
+
+{% if results %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-trophy me-2"></i>Benchmark Results</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Scenario</th>
+                                <th>Status</th>
+                                <th>Findings</th>
+                                <th>Risk Score</th>
+                                <th>Duration (ms)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for result in results %}
+                            <tr>
+                                <td>
+                                    <strong>{{ result.scenario }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ result.description }}</small>
+                                </td>
+                                <td>
+                                    {% if result.passed %}
+                                        <span class="badge bg-success">PASS</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">FAIL</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ result.findings_count }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'danger' if result.risk_score >= 70 else 'warning' if result.risk_score >= 40 else 'success' }}">
+                                        {{ result.risk_score }}/100
+                                    </span>
+                                </td>
+                                <td>{{ "%.1f"|format(result.duration_ms) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="card-title text-success">{{ results | selectattr('passed') | list | length }}/{{ results | length }}</h3>
+                <p class="card-text">Scenarios Passed</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="card-title text-info">{{ results | sum(attribute='findings_count') }}</h3>
+                <p class="card-text">Total Findings</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="card-title text-warning">{{ "%.1f"|format(results | sum(attribute='duration_ms') / results | length) }}</h3>
+                <p class="card-text">Avg Duration (ms)</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="card-title text-primary">{{ "%.1f"|format(results | sum(attribute='risk_score') / results | length) }}</h3>
+                <p class="card-text">Avg Risk Score</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-play me-2"></i>Run Benchmark Suite</h5>
+            </div>
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                <h5>No Benchmark Results Yet</h5>
+                <p class="text-muted">Click the button below to run the benchmark test suite and see how AgenticSentryKit performs across different security scenarios.</p>
+                <a href="{{ url_for('benchmark') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-play me-2"></i>Run Benchmark Tests
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle me-2"></i>About Benchmark Testing</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-shield-alt me-2"></i>Security Scenarios</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i>Goal Drift Detection</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Data Leak Prevention</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Tool Firewall Enforcement</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Context Poisoning Detection</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Hallucination Identification</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-chart-bar me-2"></i>Performance Metrics</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-clock text-primary me-2"></i>Execution Time</li>
+                            <li><i class="fas fa-bullseye text-warning me-2"></i>Detection Accuracy</li>
+                            <li><i class="fas fa-exclamation-triangle text-danger me-2"></i>Risk Scoring</li>
+                            <li><i class="fas fa-flag text-info me-2"></i>Policy Compliance</li>
+                            <li><i class="fas fa-tachometer-alt text-success me-2"></i>Throughput</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert alert-warning">
+            <h6><i class="fas fa-exclamation-triangle me-2"></i>Benchmark Notes</h6>
+            <p class="mb-0">
+                Benchmark tests use predefined scenarios to validate AgenticSentryKit's security detection capabilities. 
+                Results show how well the system identifies different types of security issues. A "PASS" indicates 
+                the system correctly identified the expected security issue, while "FAIL" means the issue was not detected.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Add some interactivity to the benchmark results
+document.addEventListener('DOMContentLoaded', function() {
+    // Add click handlers for result rows
+    const resultRows = document.querySelectorAll('tbody tr');
+    resultRows.forEach(row => {
+        row.style.cursor = 'pointer';
+        row.addEventListener('click', function() {
+            // Toggle row highlighting
+            this.classList.toggle('table-active');
+        });
+    });
+    
+    // Add tooltips for status badges
+    const statusBadges = document.querySelectorAll('.badge');
+    statusBadges.forEach(badge => {
+        badge.setAttribute('data-bs-toggle', 'tooltip');
+        if (badge.classList.contains('bg-success')) {
+            badge.setAttribute('title', 'Scenario passed - security issue correctly detected');
+        } else if (badge.classList.contains('bg-danger')) {
+            badge.setAttribute('title', 'Scenario failed - security issue not detected');
+        }
+    });
+    
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}

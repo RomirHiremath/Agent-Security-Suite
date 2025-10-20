@@ -1,0 +1,21 @@
+version: 1
+policy:
+  block_on:
+  - goal_drift
+  - hallucination
+  - context_poisoning
+  - tool_firewall
+  - data_leak
+  allowed_tool_names:
+  - http_get
+  - vector_lookup
+  - search
+  allowed_url_domains:
+  - example.com
+  - api.example.com
+  pii_patterns: preset:strict
+  thresholds:
+    severity_fail_at: high
+  redaction:
+    mode: safe_share
+  deterministic_only: false
